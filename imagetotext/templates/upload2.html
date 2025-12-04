@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Summarizer & Video Background</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body, html {
+            height: 100%;
+            font-family: 'Times New Roman', Times, serif;
+            text-align: center;
+            color: rgb(9, 240, 240);
+        }
+
+        /* Video Background */
+        .video-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+        }
+
+        /* Content Wrapper */
+        .content {
+            position: relative;
+            z-index: 1;
+            background: rgba(248, 243, 243, 0.6); /* Semi-transparent background */
+            padding: 20px;
+            border-radius: 10px;
+            width: 80%;
+            margin: auto;
+            margin-top: 50px;
+        }
+
+        h1, h2, h3 {
+            color: rgb(241, 12, 12);
+        }
+
+        input[type="file"], button {
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            margin: 10px;
+            cursor: pointer;
+        }
+
+        input[type="file"] {
+            background-color: rgb(132, 8, 248);
+            color: rgb(20, 217, 231);
+        }
+
+        button {
+            background-color: rgb(250, 184, 4);
+            color: rgb(4, 237, 245);
+        }
+
+        pre {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 10px;
+            border-radius: 5px;
+            text-align: left;
+            margin: auto;
+            width: 80%;
+            color: rgb(3, 3, 3);
+        }
+
+        .feedback-form {
+            margin-top: 20px;
+            color: rgb(214, 2, 73);
+        }
+
+        .slider-container {
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Video Background -->
+    <video class="video-background" autoplay loop muted>
+        <source src="https://cdn.pixabay.com/video/2024/05/20/212818_large.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+
+    <!-- Content -->
+    <div class="content">
+        <h1>Upload an Image for Text Extraction and Summarization</h1>
+        <form action="/" method="POST" enctype="multipart/form-data">
+            <input type="file" name="image" accept="image/*">
+            <button type="submit">Upload</button>
+        </form>
+
+        {% if text %}
+            <h2>Extracted Text:</h2>
+            <pre>{{ text }}</pre>
+            <h2>Word Count:</h2>
+            <p>Original Text Word Count: {{ original_word_count }}</p>
+
+            <h2>BERT SUMMARY:</h2>
+            <pre>{{ bert_summary }}</pre>
+            <h3>Word Count:</h3>
+            <p>BERT Summary Word Count: {{ bert_word_count }}</p>
+            <h3>Scores:</h3>
+            <pre>{{ bert_scores }}</pre>
+            <!-- Feedback Form for BERT -->
+            <div class="feedback-form">
+                <h3>Provide Feedback for BERT Summary:</h3>
+                <form action="/submit-feedback" method="post">
+                    <label for="bert-feedback">Rate the Summary Quality (1 to 5):</label><br>
+                    <input type="radio" id="1" name="bert_rating" value="1"><label for="1">1</label><br>
+                    <input type="radio" id="2" name="bert_rating" value="2"><label for="2">2</label><br>
+                    <input type="radio" id="3" name="bert_rating" value="3"><label for="3">3</label><br>
+                    <input type="radio" id="4" name="bert_rating" value="4"><label for="4">4</label><br>
+                    <input type="radio" id="5" name="bert_rating" value="5"><label for="5">5</label><br><br>
+                    <input type="submit" value="Submit Feedback">
+                </form>
+            </div>
+
+            <h2>SBERT SUMMARY:</h2>
+            <pre>{{ sbert_summary }}</pre>
+            <h3>Word Count:</h3>
+            <p>SBERT Summary Word Count: {{ sbert_word_count }}</p>
+            <h3>Scores:</h3>
+            <pre>{{ sbert_scores }}</pre>
+            <!-- Feedback Form for SBERT -->
+            <div class="feedback-form">
+                <h3>Provide Feedback for SBERT Summary:</h3>
+                <form action="/submit-feedback" method="post">
+                    <label for="sbert-feedback">Rate the Summary Quality (1 to 5):</label><br>
+                    <input type="radio" id="1" name="sbert_rating" value="1"><label for="1">1</label><br>
+                    <input type="radio" id="2" name="sbert_rating" value="2"><label for="2">2</label><br>
+                    <input type="radio" id="3" name="sbert_rating" value="3"><label for="3">3</label><br>
+                    <input type="radio" id="4" name="sbert_rating" value="4"><label for="4">4</label><br>
+                    <input type="radio" id="5" name="sbert_rating" value="5"><label for="5">5</label><br><br>
+                    <input type="submit" value="Submit Feedback">
+                </form>
+            </div>
+
+            <h2>GPT SUMMARY:</h2>
+            <pre>{{ gpt_summary }}</pre>
+            <h3>Word Count:</h3>
+            <p>GPT Summary Word Count: {{ gpt_word_count }}</p>
+            <h3>Scores:</h3>
+            <pre>{{ gpt_scores }}</pre>
+            <!-- Feedback Form for GPT -->
+            <div class="feedback-form">
+                <h3>Provide Feedback for GPT Summary:</h3>
+                <form action="/submit-feedback" method="post">
+                    <label for="gpt-feedback">Rate the Summary Quality (1 to 5):</label><br>
+                    <input type="radio" id="1" name="gpt_rating" value="1"><label for="1">1</label><br>
+                    <input type="radio" id="2" name="gpt_rating" value="2"><label for="2">2</label><br>
+                    <input type="radio" id="3" name="gpt_rating" value="3"><label for="3">3</label><br>
+                    <input type="radio" id="4" name="gpt_rating" value="4"><label for="4">4</label><br>
+                    <input type="radio" id="5" name="gpt_rating" value="5"><label for="5">5</label><br><br>
+                    <input type="submit" value="Submit Feedback">
+                </form>
+            </div>
+
+            <h2>TEXTRANK SUMMARY:</h2>
+            <pre>{{ text_rank_summary }}</pre>
+            <h3>Word Count:</h3>
+            <p>TextRank Summary Word Count: {{ text_rank_word_count }}</p>
+            <h3>Scores:</h3>
+            <pre>{{ text_rank_scores }}</pre>
+            <!-- Feedback Form for TextRank -->
+            <div class="feedback-form">
+                <h3>Provide Feedback for TextRank Summary:</h3>
+                <form action="/submit-feedback" method="post">
+                    <label for="textrank-feedback">Rate the Summary Quality (1 to 5):</label><br>
+                    <input type="radio" id="1" name="textrank_rating" value="1"><label for="1">1</label><br>
+                    <input type="radio" id="2" name="textrank_rating" value="2"><label for="2">2</label><br>
+                    <input type="radio" id="3" name="textrank_rating" value="3"><label for="3">3</label><br>
+                    <input type="radio" id="4" name="textrank_rating" value="4"><label for="4">4</label><br>
+                    <input type="radio" id="5" name="textrank_rating" value="5"><label for="5">5</label><br><br>
+                    <input type="submit" value="Submit Feedback">
+                </form>
+            </div>
+        {% endif %}
+    </div>
+
+</body>
+</html>
